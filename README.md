@@ -9,8 +9,8 @@
 Tout ce que vous copiez — textes, captures, fichiers — à portée de **⌘⇧Z**, collé là où vous en étiez.
 Natif, rapide, chiffré, et rien ne quitte votre Mac.
 
-[![Build & captures macOS](https://github.com/aloulouamine/copyq-rs/actions/workflows/screenshots.yml/badge.svg)](https://github.com/aloulouamine/copyq-rs/actions/workflows/screenshots.yml)
-[![Dernière version](https://img.shields.io/github/v/release/aloulouamine/copyq-rs?label=t%C3%A9l%C3%A9charger&color=6e5bf5)](https://github.com/aloulouamine/copyq-rs/releases/latest)
+[![Build & captures macOS](https://github.com/aloulouamine/veltipa/actions/workflows/screenshots.yml/badge.svg)](https://github.com/aloulouamine/veltipa/actions/workflows/screenshots.yml)
+[![Dernière version](https://img.shields.io/github/v/release/aloulouamine/veltipa?label=t%C3%A9l%C3%A9charger&color=6e5bf5)](https://github.com/aloulouamine/veltipa/releases/latest)
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black?logo=apple)
 ![Rust](https://img.shields.io/badge/Rust-egui-orange?logo=rust)
 ![11 langues](https://img.shields.io/badge/langues-11-6e5bf5)
@@ -44,7 +44,7 @@ L'application s'appelle désormais **Veltipa**. Quittez l'ancienne application C
 
 ## Installation
 
-**[⬇ Télécharger la dernière version (.dmg)](https://github.com/aloulouamine/copyq-rs/releases/latest)** — macOS 13 Ventura ou plus récent, Mac Apple Silicon et Intel.
+**[⬇ Télécharger la dernière version (.dmg)](https://github.com/aloulouamine/veltipa/releases/latest)** — macOS 13 Ventura ou plus récent, Mac Apple Silicon et Intel.
 
 1. Ouvrez le `.dmg` et glissez **Veltipa** dans **Applications**.
 2. Lancez l'app. Tant que les versions ne sont pas notarisées par Apple, macOS bloque le premier lancement : ouvrez **Réglages Système → Confidentialité et sécurité** et cliquez sur **Ouvrir quand même**.

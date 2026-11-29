@@ -154,6 +154,16 @@ jobs:
         run: |
           DMG="${{ steps.v.outputs.dmg }}"
           {
+            if [ "${{ steps.v.outputs.version }}" = "0.4.0" ]; then
+              echo "## Veltipa 0.4.0"
+              echo
+              echo "- CopyQ-rs devient Veltipa ; votre historique, vos réglages et vos données chiffrées sont conservés."
+              echo "- Correctif de sûreté pour la clé de chiffrement du trousseau."
+              echo "- Exception d’audit documentée pour chrono et mise à jour de url vers 2.5.9."
+              echo
+              echo "Avant la mise à jour, quittez CopyQ-rs. Autorisez ensuite Veltipa dans Accessibilité et réactivez son lancement à l’ouverture de session si vous l’utilisiez."
+              echo
+            fi
             echo "## Installer"
             echo
             echo "1. Téléchargez **$DMG** ci-dessous et ouvrez-le."
