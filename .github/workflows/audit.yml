@@ -8,6 +8,7 @@ on:
     paths:
       - Cargo.toml
       - Cargo.lock
+      - .cargo/audit.toml
       - .github/workflows/audit.yml
       - ci/requirements-screenshots.txt
       - ci/check_audit_warnings.sh
@@ -16,6 +17,7 @@ on:
     paths:
       - Cargo.toml
       - Cargo.lock
+      - .cargo/audit.toml
       - .github/workflows/audit.yml
       - ci/requirements-screenshots.txt
       - ci/check_audit_warnings.sh
@@ -57,7 +59,7 @@ jobs:
       - name: Failles connues (RustSec, bloquant)
         run: |
           cargo install cargo-audit --version 0.23.0 --locked
-          # Le lockfile entier est audité, sans ignorer d'avis ni masquer l'échec.
+          # Le lockfile entier est audité, avec la seule exception documentée dans .cargo/audit.toml.
           # Les avertissements informatifs GTK/Wayland/D-Bus restent visibles ;
           # leur absence des graphes macOS est documentée dans docs/dependencies-security.md.
           cargo audit --file Cargo.lock 2>&1 | tee audit.log
