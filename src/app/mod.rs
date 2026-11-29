@@ -108,15 +108,6 @@ impl CopyApp {
             }
         };
 
-        if let Some(error) = crate::keychain::key_error() {
-            toast = Some(Toast {
-                message: format!("{} : {error}", t!("error.keychain")),
-                at: Instant::now(),
-                duration: Duration::from_secs(30),
-                error: true,
-            });
-        }
-
         let mut app = Self {
             history,
             shared,

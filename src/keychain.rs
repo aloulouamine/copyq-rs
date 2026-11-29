@@ -38,33 +38,31 @@ pub fn key_error() -> Option<String> {
 pub const SERVICE: &str = "com.amine.copyq-rs";
 pub const ACCOUNT: &str = "history-encryption-key";
 
-// Seules des données réellement chiffrées (lignes « enc:v1: » de la base ou de son
-// journal, fichiers `.enc` des images) prouvent qu'une clé a existé : en créer une
-// nouvelle les rendrait irrécupérables. Une erreur de lecture est traitée comme telle.
-fn ensure_no_encrypted_data(dir: &Path) -> Result<(), String> {
+// Seules des données réellement chiffrées (lignes « enc:v1: » de la base, fichiers
+// `.enc` des images) prouvent qu'une clé a existé : en créer une nouvelle les rendrait
+// irrécupérables. Une base existante non encore lue, ou illisible, est traitée comme telle.
+fn ensure_no_encrypted_data(dir: &Path, encrypted_rows: Option<bool>) -> Result<(), String> {
     let refused = "clé absente et données chiffrées existantes : création refusée pour protéger les secrets et les images";
     let unreadable = |e: std::io::Error| format!("vérification des données impossible : {e}");
-    let entries = |dir: &Path| match std::fs::read_dir(dir) {
-        Ok(entries) => entries
-            .map(|e| e.map(|e| e.path()).map_err(unreadable))
-            .collect::<Result<Vec<_>, _>>(),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
-        Err(e) => Err(unreadable(e)),
+    let has_rows = match encrypted_rows {
+        Some(found) => found,
+        None => dir.join("history.db").try_exists().map_err(unreadable)?,
     };
-    for path in entries(dir)? {
-        let name = path.file_name().unwrap_or_default().to_string_lossy();
-        if name.starts_with("history.db") {
-            let bytes = std::fs::read(&path).map_err(unreadable)?;
-            if bytes
-                .windows(crypto::PREFIX.len())
-                .any(|w| w == crypto::PREFIX.as_bytes())
-            {
-                return Err(refused.into());
-            }
-        }
+    if has_rows {
+        return Err(refused.into());
     }
-    for path in entries(&dir.join("images"))? {
-        if path.extension().is_some_and(|ext| ext == "enc") {
+    let images = match std::fs::read_dir(dir.join("images")) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(unreadable(e)),
+    };
+    for entry in images {
+        if entry
+            .map_err(unreadable)?
+            .path()
+            .extension()
+            .is_some_and(|ext| ext == "enc")
+        {
             return Err(refused.into());
         }
     }
@@ -80,6 +78,7 @@ enum Lookup {
 fn resolve_key(
     lookup: Lookup,
     dir: &Path,
+    encrypted_rows: Option<bool>,
     mut save: impl FnMut(&Key) -> Result<(), String>,
 ) -> Result<Key, String> {
     match lookup {
@@ -89,7 +88,7 @@ fn resolve_key(
             .map_err(|_| format!("clé du trousseau invalide ({} octets)", bytes.len())),
         Lookup::Unavailable(e) => Err(format!("trousseau inaccessible : {e}")),
         Lookup::Missing => {
-            ensure_no_encrypted_data(dir)?;
+            ensure_no_encrypted_data(dir, encrypted_rows)?;
             let key = crypto::generate_key();
             save(&key)?;
             log::info!("nouvelle clé de chiffrement créée dans le trousseau");
@@ -109,10 +108,15 @@ pub fn load_or_create_key() -> Result<Key, String> {
         Err(e) if e.code() == ERR_SEC_ITEM_NOT_FOUND => Lookup::Missing,
         Err(e) => Lookup::Unavailable(e.to_string()),
     };
-    resolve_key(lookup, &crate::history::data_dir(), |key| {
-        set_generic_password(SERVICE, ACCOUNT, key)
-            .map_err(|e| format!("enregistrement de la clé dans le trousseau : {e}"))
-    })
+    resolve_key(
+        lookup,
+        &crate::history::data_dir(),
+        crate::storage::encrypted_rows(),
+        |key| {
+            set_generic_password(SERVICE, ACCOUNT, key)
+                .map_err(|e| format!("enregistrement de la clé dans le trousseau : {e}"))
+        },
+    )
 }
 
 #[cfg(not(target_os = "macos"))]
@@ -166,38 +170,10 @@ mod tests {
         path
     }
 
-    #[test]
-    fn missing_key_is_created_only_for_a_virgin_install() {
-        let dir = temp_dir();
+    fn creates_key(dir: &Path, encrypted_rows: Option<bool>) -> bool {
         let saved = Cell::new(false);
-        let key = resolve_key(Lookup::Missing, &dir, |key| {
-            saved.set(true);
+        let created = resolve_key(Lookup::Missing, dir, encrypted_rows, |key| {
             assert_eq!(key.len(), 32);
-            Ok(())
-        });
-        assert!(key.is_ok());
-        assert!(saved.get());
-        std::fs::remove_dir_all(dir).unwrap();
-    }
-
-    fn store_history(dir: &Path, items: &[crate::history::Item]) {
-        let key = crypto::generate_key();
-        let (store, _) = crate::storage::Store::open(
-            dir.join("history.db"),
-            None,
-            None,
-            Box::new(move || Ok(key)),
-        )
-        .unwrap();
-        for item in items {
-            store.upsert(item);
-        }
-        assert!(store.close(std::time::Duration::from_secs(5)));
-    }
-
-    fn creates_key(dir: &Path) -> bool {
-        let saved = Cell::new(false);
-        let created = resolve_key(Lookup::Missing, dir, |_| {
             saved.set(true);
             Ok(())
         })
@@ -207,33 +183,36 @@ mod tests {
     }
 
     #[test]
-    fn plaintext_history_and_settings_allow_creation_of_missing_key() {
+    fn missing_key_is_created_for_a_virgin_install() {
         let dir = temp_dir();
-        store_history(
-            &dir,
-            &[
-                crate::history::Item::text("texte ordinaire", 1, false),
-                crate::history::Item::text("autre texte", 2, false),
-            ],
-        );
-        std::fs::write(dir.join("settings.json"), b"{}").unwrap();
-        std::fs::write(dir.join("history.json"), b"[]").unwrap();
-        std::fs::create_dir(dir.join("images")).unwrap();
-        assert!(creates_key(&dir));
+        assert!(creates_key(&dir, None));
+        assert!(creates_key(&dir.join("absent"), None));
         std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
-    fn encrypted_secrets_prevent_replacement_of_missing_key() {
+    fn plaintext_history_and_settings_allow_creation_of_missing_key() {
         let dir = temp_dir();
-        store_history(
-            &dir,
-            &[
-                crate::history::Item::text("texte ordinaire", 1, false),
-                crate::history::Item::text("mot-de-passe", 2, true),
-            ],
-        );
-        assert!(!creates_key(&dir));
+        std::fs::write(dir.join("history.db"), b"enc:v1: texte ordinaire").unwrap();
+        std::fs::write(dir.join("settings.json"), b"{}").unwrap();
+        std::fs::write(dir.join("history.json"), b"[]").unwrap();
+        std::fs::create_dir(dir.join("images")).unwrap();
+        assert!(creates_key(&dir, Some(false)));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn encrypted_rows_prevent_replacement_of_missing_key() {
+        let dir = temp_dir();
+        assert!(!creates_key(&dir, Some(true)));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn unread_existing_database_prevents_replacement_of_missing_key() {
+        let dir = temp_dir();
+        std::fs::write(dir.join("history.db"), b"").unwrap();
+        assert!(!creates_key(&dir, None));
         std::fs::remove_dir_all(dir).unwrap();
     }
 
@@ -242,7 +221,7 @@ mod tests {
         let dir = temp_dir();
         std::fs::create_dir(dir.join("images")).unwrap();
         std::fs::write(dir.join("images").join("abc.png.enc"), b"chiffre").unwrap();
-        assert!(!creates_key(&dir));
+        assert!(!creates_key(&dir, Some(false)));
         std::fs::remove_dir_all(dir).unwrap();
     }
 
@@ -255,7 +234,7 @@ mod tests {
             Lookup::Found(vec![1, 2]),
         ] {
             let saved = Cell::new(false);
-            assert!(resolve_key(lookup, &dir, |_| {
+            assert!(resolve_key(lookup, &dir, Some(false), |_| {
                 saved.set(true);
                 Ok(())
             })
@@ -264,9 +243,9 @@ mod tests {
         }
         let expected = [42; 32];
         assert_eq!(
-            resolve_key(Lookup::Found(expected.to_vec()), &dir, |_| panic!(
-                "must not save"
-            ))
+            resolve_key(Lookup::Found(expected.to_vec()), &dir, Some(true), |_| {
+                panic!("must not save")
+            })
             .unwrap(),
             expected
         );
