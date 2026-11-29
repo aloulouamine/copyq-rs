@@ -70,8 +70,8 @@ impl CopyApp {
 
         let settings = Settings::load(&settings::default_path());
         log::info!("réglages : {settings:?}");
-        // Langue : réglage (« auto » = celle de macOS) ; COPYQ_LANG la force (captures CI).
-        let lang = std::env::var("COPYQ_LANG")
+        // Langue : réglage (« auto » = celle de macOS) ; VELTIPA_LANG la force (captures CI).
+        let lang = std::env::var("VELTIPA_LANG")
             .ok()
             .and_then(|code| i18n::Lang::from_code(&code))
             .unwrap_or_else(|| i18n::resolve(&settings.language));
@@ -113,16 +113,16 @@ impl CopyApp {
             shared,
             clipboard: arboard::Clipboard::new().ok(),
             // Captures CI : recherche déjà saisie.
-            query: std::env::var("COPYQ_QUERY").unwrap_or_default(),
+            query: std::env::var("VELTIPA_QUERY").unwrap_or_default(),
             selected: 0,
             scroll_to_selected: false,
             settings,
             thumbs: HashMap::new(),
             login_status: login_item::status(),
             confirm_clear: false,
-            open_settings_on_start: std::env::var_os("COPYQ_OPEN_SETTINGS").is_some(),
+            open_settings_on_start: std::env::var_os("VELTIPA_OPEN_SETTINGS").is_some(),
             settings_popup: Default::default(),
-            settings_tab: if std::env::var("COPYQ_OPEN_SETTINGS").as_deref() == Ok("limits") {
+            settings_tab: if std::env::var("VELTIPA_OPEN_SETTINGS").as_deref() == Ok("limits") {
                 SettingsTab::Limits
             } else {
                 SettingsTab::General

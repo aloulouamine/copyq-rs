@@ -2,7 +2,7 @@
 
 <img src="assets/icon-1024.png" alt="" width="128">
 
-# CopyQ-rs
+# Veltipa
 
 **L'historique du presse-papiers pour Mac qui ne garde jamais vos mots de passe en clair.**
 
@@ -15,11 +15,15 @@ Natif, rapide, chiffré, et rien ne quitte votre Mac.
 ![Rust](https://img.shields.io/badge/Rust-egui-orange?logo=rust)
 ![11 langues](https://img.shields.io/badge/langues-11-6e5bf5)
 
-<img src="docs/screenshots/hero.png" alt="CopyQ-rs en thème clair et sombre : historique avec textes en plusieurs langues, fichier, image et lien" width="820">
+<img src="docs/screenshots/hero.png" alt="Veltipa en thème clair et sombre : historique avec textes en plusieurs langues, fichier, image et lien" width="820">
 
 </div>
 
-## Pourquoi CopyQ-rs
+## Mise à jour depuis CopyQ-rs
+
+L'application s'appelle désormais **Veltipa**. Quittez l'ancienne application CopyQ-rs avant de lancer Veltipa. Votre historique, vos réglages, vos images et votre clé de chiffrement sont conservés à leur emplacement existant. macOS peut demander à nouveau l'autorisation **Accessibilité** ; réactivez également l'ouverture de session dans les réglages de Veltipa si vous l'utilisiez.
+
+## Pourquoi Veltipa
 
 - **⌘⇧Z, Entrée, c'est collé.** L'historique s'ouvre au-dessus de n'importe quelle app ; l'élément choisi est collé directement là où vous étiez, sans repasser par ⌘V.
 - **Vos secrets restent secrets.** Les copies de 1Password, Bitwarden ou du trousseau sont ignorées. Les mots de passe copiés depuis une extension de navigateur sont repérés automatiquement. Ceux que vous choisissez de garder, comme vos images, sont chiffrés en AES-256 avec une clé rangée dans le trousseau macOS.
@@ -30,7 +34,7 @@ Natif, rapide, chiffré, et rien ne quitte votre Mac.
 
 ### Face à l'historique intégré de macOS
 
-| | Historique de macOS (Spotlight) | CopyQ-rs |
+| | Historique de macOS (Spotlight) | Veltipa |
 | --- | --- | --- |
 | Durée de conservation | 7 jours maximum | Illimitée, ou de 1 jour à 1 an |
 | Mots de passe d'extensions de navigateur | Enregistrés comme du texte ordinaire | Repérés, masqués, chiffrés ou ignorés |
@@ -42,9 +46,9 @@ Natif, rapide, chiffré, et rien ne quitte votre Mac.
 
 **[⬇ Télécharger la dernière version (.dmg)](https://github.com/aloulouamine/copyq-rs/releases/latest)** — macOS 13 Ventura ou plus récent, Mac Apple Silicon et Intel.
 
-1. Ouvrez le `.dmg` et glissez **CopyQ-rs** dans **Applications**.
+1. Ouvrez le `.dmg` et glissez **Veltipa** dans **Applications**.
 2. Lancez l'app. Tant que les versions ne sont pas notarisées par Apple, macOS bloque le premier lancement : ouvrez **Réglages Système → Confidentialité et sécurité** et cliquez sur **Ouvrir quand même**.
-3. Autorisez CopyQ-rs dans **Réglages Système → Confidentialité et sécurité → Accessibilité** pour le collage direct. Sans cette autorisation, l'élément est copié et il reste à faire ⌘V.
+3. Autorisez Veltipa dans **Réglages Système → Confidentialité et sécurité → Accessibilité** pour le collage direct. Sans cette autorisation, l'élément est copié et il reste à faire ⌘V.
 
 Ensuite : copiez quelque chose, appuyez sur **⌘⇧Z**, choisissez avec **↑ ↓** et validez avec **Entrée**.
 
@@ -54,8 +58,8 @@ Ensuite : copiez quelque chose, appuyez sur **⌘⇧Z**, choisissez avec **↑ �
 ```bash
 # Rust requis : https://rustup.rs
 cargo build --locked --release
-bash ci/make_app.sh target/release/copyq-rs CopyQ-rs.app   # app signée ad hoc, avec icône
-open CopyQ-rs.app
+bash ci/make_app.sh target/release/veltipa Veltipa.app   # app signée ad hoc, avec icône
+open Veltipa.app
 ```
 
 Pour essayer sans empaqueter : `cargo run --locked --release`.
@@ -108,7 +112,7 @@ En arabe, toute l'interface passe de droite à gauche. Un texte arabe copié s'a
 | Historique (base [Turso](https://github.com/tursodatabase/turso)) | `~/Library/Application Support/com.amine.copyq-rs/history.db` |
 | Images chiffrées (`.png.enc`) | `~/Library/Application Support/com.amine.copyq-rs/images/` |
 | Réglages | `~/Library/Application Support/com.amine.copyq-rs/settings.json` |
-| Journal | `~/Library/Logs/copyq-rs/copyq-rs.log` |
+| Journal | `~/Library/Logs/veltipa/veltipa.log` |
 
 Les fichiers copiés depuis le Finder sont gardés par leur emplacement, pas copiés ; ils sont signalés « introuvable » s'ils ont été déplacés.
 
@@ -132,7 +136,7 @@ Chaque `git push` lance sur un Mac GitHub (macOS 15) : formatage et Clippy, test
 
 Les dépendances Rust sont figées dans `Cargo.lock` ; les commandes CI utilisent `--locked`. Un [audit de sécurité](docs/dependencies-security.md) bloque les vulnérabilités connues à chaque changement de dépendances et chaque semaine.
 
-**Publier une version** : mettre à jour `version` dans `Cargo.toml` et la racine de `Cargo.lock` (avec `cargo check`), puis lancer **Actions → Release → Run workflow** en cochant *publier* (ou pousser un tag `vX.Y.Z`). Le workflow `release.yml` compile un binaire universel, construit `CopyQ-rs-X.Y.Z.dmg`, le vérifie et publie la release. Avec les secrets `MACOS_CERT_P12`, `MACOS_CERT_PASSWORD`, `APPLE_ID`, `APPLE_TEAM_ID` et `APPLE_APP_PASSWORD`, l'app est signée Developer ID et notarisée.
+**Publier une version** : mettre à jour `version` dans `Cargo.toml` et la racine de `Cargo.lock` (avec `cargo check`), puis lancer **Actions → Release → Run workflow** en cochant *publier* (ou pousser un tag `vX.Y.Z`). Le workflow `release.yml` compile un binaire universel, construit `Veltipa-X.Y.Z.dmg`, le vérifie et publie la release. Avec les secrets `MACOS_CERT_P12`, `MACOS_CERT_PASSWORD`, `APPLE_ID`, `APPLE_TEAM_ID` et `APPLE_APP_PASSWORD`, l'app est signée Developer ID et notarisée.
 
 Les images de ce README sont composées à partir de ces captures : `python3 ci/readme_shots.py <shots> docs/screenshots` (la CI les dépose aussi dans `shots/readme/`).
 
@@ -170,4 +174,4 @@ Les images de ce README sont composées à partir de ces captures : `python3 ci/
 
 ---
 
-<sub>Inspiré de [CopyQ](https://hluk.github.io/CopyQ/), le gestionnaire de presse-papiers multiplateforme. Écrit en Rust avec [egui](https://github.com/emilk/egui).</sub>
+<sub>Inspiré de [CopyQ](https://hluk.github.io/CopyQ/), le gestionnaire de presse-papiers multiplateforme, sans affiliation avec ce projet. Écrit en Rust avec [egui](https://github.com/emilk/egui).</sub>

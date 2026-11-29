@@ -184,7 +184,7 @@ mod tests {
 
     #[test]
     fn out_of_range_values_are_clamped_and_limits_reset() {
-        let dir = std::env::temp_dir().join(format!("copyq-rs-limits-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("veltipa-limits-{}", std::process::id()));
         let path = dir.join("settings.json");
         fs::create_dir_all(&dir).unwrap();
         fs::write(
@@ -203,7 +203,7 @@ mod tests {
 
     #[test]
     fn roundtrip_and_partial_file() {
-        let dir = std::env::temp_dir().join(format!("copyq-rs-settings-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("veltipa-settings-{}", std::process::id()));
         let path = dir.join("settings.json");
         assert_eq!(Settings::load(&path), Settings::default(), "fichier absent");
 

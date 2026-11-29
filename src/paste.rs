@@ -220,7 +220,7 @@ mod imp {
     pub fn send_cmd_v() {}
 }
 
-/// Auto-test CI : `copyq-rs --paste-selftest <texte>` — écrit le texte dans le
+/// Auto-test CI : `veltipa --paste-selftest <texte>` — écrit le texte dans le
 /// presse-papiers et le colle dans l'application au premier plan.
 pub fn selftest(text: &str) -> i32 {
     println!("autorisation Accessibilité : {}", is_trusted());

@@ -16,7 +16,8 @@ use base64::Engine;
 use hmac::{Hmac, Mac};
 use sha2::Sha256;
 
-const PREFIX: &str = "enc:v1:";
+// Les marqueurs et étiquettes v1 restent inchangés pour déchiffrer les données existantes.
+pub const PREFIX: &str = "enc:v1:";
 const NONCE_LEN: usize = 12;
 const TAG_LEN: usize = 16;
 /// En-tête des fichiers chiffrés.

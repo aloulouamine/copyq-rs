@@ -1,4 +1,4 @@
-//! CopyQ-rs : gestionnaire d'historique du presse-papiers inspiré de CopyQ.
+//! Veltipa : gestionnaire d'historique du presse-papiers.
 
 #[macro_use]
 mod i18n;
@@ -36,7 +36,7 @@ fn main() -> eframe::Result<()> {
     if let Some(pos) = std::env::args().position(|a| a == "--paste-selftest") {
         let text = std::env::args()
             .nth(pos + 1)
-            .unwrap_or_else(|| "copyq-rs".into());
+            .unwrap_or_else(|| "veltipa".into());
         std::process::exit(paste::selftest(&text));
     }
     if std::env::args().any(|a| a == "--media-selftest") {
@@ -69,7 +69,7 @@ fn main() -> eframe::Result<()> {
 
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("CopyQ-rs")
+            .with_title("Veltipa")
             .with_inner_size([540.0, 640.0])
             .with_min_inner_size([380.0, 360.0])
             // Barre de titre transparente : le contenu va jusqu'en haut,
@@ -81,7 +81,7 @@ fn main() -> eframe::Result<()> {
     };
 
     eframe::run_native(
-        "CopyQ-rs",
+        "Veltipa",
         options,
         Box::new(move |cc| {
             instance.serve(cc.egui_ctx.clone());

@@ -55,16 +55,16 @@ jobs:
         run: cargo build --locked --release 2>&1 | tee build.log
 
       - name: Trousseau macOS (clé de chiffrement)
-        run: python3 -c "import subprocess,sys; sys.exit(subprocess.run(['./target/release/copyq-rs','--keychain-selftest'],timeout=60).returncode)" 2>&1 | tee keychain.log
+        run: python3 -c "import subprocess,sys; sys.exit(subprocess.run(['./target/release/veltipa','--keychain-selftest'],timeout=60).returncode)" 2>&1 | tee keychain.log
 
       - name: Images et fichiers (écriture / relecture du presse-papiers)
-        run: ./target/release/copyq-rs --media-selftest 2>&1 | tee media.log
+        run: ./target/release/veltipa --media-selftest 2>&1 | tee media.log
 
       - name: Collage automatique (⌘V dans une autre app)
         run: bash ci/paste_test.sh 2>&1 | tee paste.log
 
       - name: Tests de bout en bout (vrai presse-papiers macOS)
-        run: python3 ci/e2e.py ./target/release/copyq-rs 2>&1 | tee e2e.log
+        run: python3 ci/e2e.py ./target/release/veltipa 2>&1 | tee e2e.log
 
       - name: App empaquetée — lancement au démarrage
         run: bash ci/bundle_selftest.sh 2>&1 | tee login.log
@@ -77,7 +77,7 @@ jobs:
           mkdir -p shots
           python3 ci/make_png.py /tmp/capture.png 1280 720
           # Copies faites pendant que l'app tourne : une image puis un fichier.
-          ./target/release/copyq-rs > shots/run-seed.log 2>&1 &
+          ./target/release/veltipa > shots/run-seed.log 2>&1 &
           PID=$!
           sleep 5
           osascript -e 'set the clipboard to (read (POSIX file "/tmp/capture.png") as «class PNGf»)'
@@ -95,20 +95,20 @@ jobs:
           kill $PID || true
           sleep 2
           for mode in light dark; do
-            COPYQ_LANG=fr COPYQ_THEME=$mode ./target/release/copyq-rs > "shots/run-$mode.log" 2>&1 &
+            VELTIPA_LANG=fr VELTIPA_THEME=$mode ./target/release/veltipa > "shots/run-$mode.log" 2>&1 &
             PID=$!
             sleep 8
             screencapture -x "shots/$mode.png" || echo "screencapture a échoué"
             kill $PID 2>/dev/null || true
             sleep 2
           done
-          COPYQ_LANG=fr COPYQ_THEME=dark COPYQ_OPEN_SETTINGS=1 ./target/release/copyq-rs > shots/run-settings.log 2>&1 &
+          VELTIPA_LANG=fr VELTIPA_THEME=dark VELTIPA_OPEN_SETTINGS=1 ./target/release/veltipa > shots/run-settings.log 2>&1 &
           PID=$!
           sleep 8
           screencapture -x shots/settings.png || true
           kill $PID 2>/dev/null || true
           sleep 2
-          COPYQ_LANG=fr COPYQ_THEME=light COPYQ_OPEN_SETTINGS=limits ./target/release/copyq-rs > shots/run-limits.log 2>&1 &
+          VELTIPA_LANG=fr VELTIPA_THEME=light VELTIPA_OPEN_SETTINGS=limits ./target/release/veltipa > shots/run-limits.log 2>&1 &
           PID=$!
           sleep 8
           screencapture -x shots/limits.png || true
@@ -117,16 +117,16 @@ jobs:
           for spec in en:light:0 ja:light:0 ko:dark:1 zh-Hant:light:1 de:dark:limits zh-Hans:dark:0 ar:light:0 ar:dark:1 ar:light:limits; do
             IFS=: read -r lang mode settings <<< "$spec"
             sleep 2
-            if [ "$settings" = "0" ]; then unset COPYQ_OPEN_SETTINGS; else export COPYQ_OPEN_SETTINGS=$settings; fi
-            COPYQ_LANG=$lang COPYQ_THEME=$mode ./target/release/copyq-rs > "shots/run-$lang.log" 2>&1 &
+            if [ "$settings" = "0" ]; then unset VELTIPA_OPEN_SETTINGS; else export VELTIPA_OPEN_SETTINGS=$settings; fi
+            VELTIPA_LANG=$lang VELTIPA_THEME=$mode ./target/release/veltipa > "shots/run-$lang.log" 2>&1 &
             PID=$!
             sleep 8
             screencapture -x "shots/lang-$lang-$mode-$settings.png" || true
             kill $PID 2>/dev/null || true
           done
-          unset COPYQ_OPEN_SETTINGS
+          unset VELTIPA_OPEN_SETTINGS
           # Arabe : recherche saisie en arabe.
-          COPYQ_LANG=ar COPYQ_QUERY='الحافظة' ./target/release/copyq-rs > shots/run-ar-query.log 2>&1 &
+          VELTIPA_LANG=ar VELTIPA_QUERY='الحافظة' ./target/release/veltipa > shots/run-ar-query.log 2>&1 &
           PID=$!
           sleep 8
           screencapture -x shots/lang-ar-query.png || true

@@ -14,8 +14,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN" "$APP/Contents/MacOS/copyq-rs"
-chmod +x "$APP/Contents/MacOS/copyq-rs"
+cp "$BIN" "$APP/Contents/MacOS/veltipa"
+chmod +x "$APP/Contents/MacOS/veltipa"
 
 # Icône : .icns construit depuis assets/icon-1024.png (sips et iconutil de macOS).
 ICONSET="$(mktemp -d)/AppIcon.iconset"
@@ -31,10 +31,10 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleIdentifier</key><string>com.amine.copyq-rs</string>
-  <key>CFBundleName</key><string>CopyQ-rs</string>
-  <key>CFBundleDisplayName</key><string>CopyQ-rs</string>
-  <key>CFBundleExecutable</key><string>copyq-rs</string>
+  <key>CFBundleIdentifier</key><string>com.amine.veltipa</string>
+  <key>CFBundleName</key><string>Veltipa</string>
+  <key>CFBundleDisplayName</key><string>Veltipa</string>
+  <key>CFBundleExecutable</key><string>veltipa</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>${BUILD}</string>

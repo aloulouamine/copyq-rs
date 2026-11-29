@@ -40,6 +40,12 @@ pub struct Store {
 
 static GLOBAL: OnceLock<Store> = OnceLock::new();
 static ENCRYPTION_ERROR: OnceLock<String> = OnceLock::new();
+static ENCRYPTED_ROWS: OnceLock<bool> = OnceLock::new();
+
+/// La base ouverte contient-elle des lignes chiffrées ? `None` tant qu'elle n'a pas été lue.
+pub fn encrypted_rows() -> Option<bool> {
+    ENCRYPTED_ROWS.get().copied()
+}
 
 /// Raison pour laquelle le chiffrement est indisponible (trousseau refusé…), le cas échéant.
 pub fn encryption_error() -> Option<String> {
@@ -144,6 +150,12 @@ fn worker(
             return;
         }
     };
+    match rt.block_on(db.has_encrypted_rows()) {
+        Ok(found) => {
+            let _ = ENCRYPTED_ROWS.set(found);
+        }
+        Err(e) => log::warn!("détection des données chiffrées impossible : {e}"),
+    }
     match rt.block_on(db.load_initial(&db_path, legacy_json.as_deref())) {
         Ok(items) => {
             let _ = ready.send(Ok(items));
@@ -249,6 +261,19 @@ impl Db {
             .await
             .map(|_| ())
             .map_err(|e| e.to_string())
+    }
+
+    async fn has_encrypted_rows(&self) -> Result<bool, String> {
+        let sql = format!(
+            "SELECT 1 FROM items WHERE substr(text, 1, {}) = ?1 LIMIT 1",
+            crypto::PREFIX.len()
+        );
+        let mut rows = self
+            .conn
+            .query(&sql, [crypto::PREFIX])
+            .await
+            .map_err(|e| e.to_string())?;
+        Ok(rows.next().await.map_err(|e| e.to_string())?.is_some())
     }
 
     /// Bases créées par une version antérieure : ajoute la colonne manquante.
@@ -522,7 +547,7 @@ mod tests {
     }
 
     fn temp_dir(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("copyq-rs-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("veltipa-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
@@ -628,6 +653,47 @@ mod tests {
         let (store, items) = Store::open(db, None, None, keys(k)).unwrap();
         store.close(Duration::from_secs(5));
         assert!(items[0].sensitive);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    fn encrypted_rows_in(db: &Path) -> bool {
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        rt.block_on(async {
+            Db::open(db, Box::new(|| Err("pas de clé".into())))
+                .await
+                .unwrap()
+                .has_encrypted_rows()
+                .await
+                .unwrap()
+        })
+    }
+
+    #[test]
+    fn only_live_encrypted_rows_count_as_encrypted_data() {
+        let k = crypto::generate_key();
+        let dir = temp_dir("encrypted-rows");
+        let db = dir.join("h.db");
+        {
+            let (store, _) = Store::open(db.clone(), None, None, keys(k)).unwrap();
+            store.upsert(&item("journal : préfixe enc:v1: dans le texte", 1));
+            assert!(store.close(Duration::from_secs(5)));
+        }
+        assert!(!encrypted_rows_in(&db));
+        {
+            let (store, _) = Store::open(db.clone(), None, None, keys(k)).unwrap();
+            store.upsert(&secret("mot-de-passe", 2));
+            assert!(store.close(Duration::from_secs(5)));
+        }
+        assert!(encrypted_rows_in(&db));
+        {
+            let (store, _) = Store::open(db.clone(), None, None, keys(k)).unwrap();
+            store.delete(&secret("mot-de-passe", 0));
+            assert!(store.close(Duration::from_secs(5)));
+        }
+        assert!(!encrypted_rows_in(&db));
         let _ = std::fs::remove_dir_all(dir);
     }
 

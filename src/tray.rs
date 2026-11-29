@@ -48,7 +48,7 @@ pub fn create(ctx: &egui::Context) -> Result<Tray, Box<dyn Error>> {
 
     let tray = TrayIconBuilder::new()
         .with_menu(Box::new(menu))
-        .with_tooltip("CopyQ-rs")
+        .with_tooltip("Veltipa")
         // Gabarit : macOS adapte la couleur au thème de la barre des menus.
         .with_icon_templated(icon()?)
         .build()?;
