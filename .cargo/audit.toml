@@ -1,0 +1,5 @@
+[advisories]
+# RUSTSEC-2026-0543 est un avis informatif « unmaintained », sans faille ni
+# version corrigée. chrono est une dépendance de turso_core et turso_ext.
+# Réexaminer le 2027-03-01 ou dès qu'une version de turso sans chrono existe.
+ignore = ["RUSTSEC-2026-0543"]
