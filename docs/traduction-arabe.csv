@@ -108,7 +108,7 @@ error.image_unreadable,Message d'erreur affiché après « Échec de la copie : 
 error.keychain,Message d'erreur affiché après « Échec de la copie : … »,keychain unavailable,trousseau inaccessible,تعذّر الوصول إلى سلسلة المفاتيح,,,
 error.login_unavailable,Message d'erreur affiché après « Échec de la copie : … »,open at login is unavailable on this version of macOS,lancement au démarrage indisponible sur ce macOS,الفتح عند تسجيل الدخول غير متاح في هذا الإصدار من macOS,,,
 error.not_supported,Message d'erreur affiché après « Échec de la copie : … »,not supported on this system,non pris en charge sur ce système,غير مدعوم على هذا النظام,,,
-store.name,Nom dans l'App Store (30 caractères max) — le nom définitif reste à choisir (« CopyQ » est une marque),Clipboard history,Historique du presse-papiers,سجل الحافظة,,,
+store.name,Nom dans l'App Store (30 caractères max) — le nom du produit est Veltipa,Clipboard history,Historique du presse-papiers,سجل الحافظة,,,
 store.subtitle,Sous-titre App Store (30 caractères max),"Copy, find, paste again","Copier, retrouver, recoller",انسخ وابحث والصق من جديد,,,
 store.promo,Texte promotionnel (170 caractères max),"Everything you copy, one shortcut away: ⌘⇧Z. Passwords and screenshots stay encrypted on your Mac.","Tout ce que vous copiez, à un raccourci : ⌘⇧Z. Mots de passe et captures restent chiffrés sur votre Mac.",كل ما تنسخه على بُعد اختصار واحد: ⌘⇧Z. تبقى كلمات السر ولقطات الشاشة مشفّرة على جهاز Mac.,,,
 store.description,Description (4 000 caractères max),"Clipboard history for macOS. Press ⌘⇧Z to see everything you copied — text, links, images, files — search it and paste any item straight into the app you were using.
