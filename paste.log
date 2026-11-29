@@ -1,0 +1,6 @@
+app cible : pid 2214
+autorisation Accessibilité : true
+cible pid 2214 → Pasted
+champ de la cible : « colle-auto-5396 »
+ci/paste_test.sh: line 27:  2214 Terminated: 15          /tmp/paste_target
+SUCCÈS

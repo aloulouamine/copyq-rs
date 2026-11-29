@@ -1,0 +1,7 @@
+/Users/runner/work/_temp/Veltipa.app: replacing existing signature
+/Users/runner/work/_temp/Veltipa.app (0.4.0, build 1)
+app empaquetée : true ; statut brut : Some(3) ; statut : Disabled
+statut brut après activation : Some(1)
+activation : Ok(()) → Enabled
+désactivation : Ok(()) → Disabled
+SUCCÈS
