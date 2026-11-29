@@ -14,7 +14,7 @@
   "keys.copy": "نسخ",
   "keys.delete": "حذف",
   "keys.close": "إغلاق",
-  "toast.hotkey_taken": "الاختصار ⌘⇧Z مستخدم بالفعل — هل ما زال CopyQ يعمل؟",
+  "toast.hotkey_taken": "الاختصار ⌘⇧Z مستخدم بالفعل — ربما من تطبيق آخر؟",
   "toast.clipboard_unavailable": "تعذّر الوصول إلى الحافظة",
   "toast.copy_failed": "تعذّر النسخ: {error}",
   "toast.not_trusted": "تم النسخ. للّصق تلقائيًا، اسمح لـ Veltipa في إعدادات النظام ← تسهيلات الاستخدام",

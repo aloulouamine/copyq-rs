@@ -14,7 +14,7 @@
   "keys.copy": "コピー",
   "keys.delete": "削除",
   "keys.close": "閉じる",
-  "toast.hotkey_taken": "⌘⇧Z は使用中です。CopyQ がまだ起動していませんか?",
+  "toast.hotkey_taken": "⌘⇧Z は使用中です。別のアプリが使用していませんか?",
   "toast.clipboard_unavailable": "クリップボードを利用できません",
   "toast.copy_failed": "コピーできませんでした:{error}",
   "toast.not_trusted": "コピーしました。自動でペーストするには、システム設定 → アクセシビリティで Veltipa を許可してください",

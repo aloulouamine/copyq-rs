@@ -14,7 +14,7 @@ keys.paste,"Légende des raccourcis clavier en bas (un ou deux mots, très court
 keys.copy,"Légende des raccourcis clavier en bas (un ou deux mots, très court)",copy,copier,نسخ,,,
 keys.delete,"Légende des raccourcis clavier en bas (un ou deux mots, très court)",delete,supprimer,حذف,,,
 keys.close,"Légende des raccourcis clavier en bas (un ou deux mots, très court)",close,fermer,إغلاق,,,
-toast.hotkey_taken,Message bref affiché 2 à 5 s en bas de la fenêtre,⌘⇧Z already in use — is CopyQ still running?,⌘⇧Z déjà utilisé — CopyQ est-il encore lancé ?,الاختصار ⌘⇧Z مستخدم بالفعل — هل ما زال CopyQ يعمل؟,,,
+toast.hotkey_taken,Message bref affiché 2 à 5 s en bas de la fenêtre,⌘⇧Z already in use — perhaps by another app?,⌘⇧Z déjà utilisé — peut-être par une autre application ?,الاختصار ⌘⇧Z مستخدم بالفعل — ربما من تطبيق آخر؟,,,
 toast.clipboard_unavailable,Message bref affiché 2 à 5 s en bas de la fenêtre,Clipboard unavailable,Presse-papiers inaccessible,تعذّر الوصول إلى الحافظة,,,
 toast.copy_failed,Message bref affiché 2 à 5 s en bas de la fenêtre,Copy failed: {error},Échec de la copie : {error},تعذّر النسخ: {error},,,
 toast.not_trusted,Message bref affiché 2 à 5 s en bas de la fenêtre,"Copied. To paste automatically, allow Veltipa in System Settings → Accessibility","Copié. Pour coller automatiquement, autorisez Veltipa dans Réglages Système → Accessibilité",تم النسخ. للّصق تلقائيًا، اسمح لـ Veltipa في إعدادات النظام ← تسهيلات الاستخدام,,,Reprendre les noms exacts des menus de macOS en arabe

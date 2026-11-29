@@ -14,7 +14,7 @@
   "keys.copy": "복사",
   "keys.delete": "삭제",
   "keys.close": "닫기",
-  "toast.hotkey_taken": "⌘⇧Z가 이미 사용 중입니다. CopyQ가 아직 실행 중인가요?",
+  "toast.hotkey_taken": "⌘⇧Z가 이미 사용 중입니다. 다른 앱에서 사용 중인가요?",
   "toast.clipboard_unavailable": "클립보드를 사용할 수 없음",
   "toast.copy_failed": "복사 실패: {error}",
   "toast.not_trusted": "복사했습니다. 자동으로 붙여넣으려면 시스템 설정 → 손쉬운 사용에서 Veltipa를 허용하세요",

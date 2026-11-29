@@ -14,7 +14,7 @@
   "keys.copy": "copy",
   "keys.delete": "delete",
   "keys.close": "close",
-  "toast.hotkey_taken": "⌘⇧Z already in use — is CopyQ still running?",
+  "toast.hotkey_taken": "⌘⇧Z already in use — perhaps by another app?",
   "toast.clipboard_unavailable": "Clipboard unavailable",
   "toast.copy_failed": "Copy failed: {error}",
   "toast.not_trusted": "Copied. To paste automatically, allow Veltipa in System Settings → Accessibility",

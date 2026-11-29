@@ -14,7 +14,7 @@
   "keys.copy": "copiar",
   "keys.delete": "eliminar",
   "keys.close": "cerrar",
-  "toast.hotkey_taken": "⌘⇧Z ya está en uso: ¿sigue abierto CopyQ?",
+  "toast.hotkey_taken": "⌘⇧Z ya está en uso: ¿quizás por otra aplicación?",
   "toast.clipboard_unavailable": "Portapapeles no disponible",
   "toast.copy_failed": "No se pudo copiar: {error}",
   "toast.not_trusted": "Copiado. Para pegar automáticamente, permite Veltipa en Ajustes del Sistema → Accesibilidad",

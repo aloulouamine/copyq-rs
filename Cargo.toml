@@ -2,7 +2,7 @@
 name = "veltipa"
 version = "0.3.2"
 edition = "2021"
-description = "Gestionnaire d'historique du presse-papiers inspiré de CopyQ"
+description = "Gestionnaire d'historique du presse-papiers"
 
 [dependencies]
 eframe = "0.37"

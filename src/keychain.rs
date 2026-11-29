@@ -38,20 +38,34 @@ pub fn key_error() -> Option<String> {
 pub const SERVICE: &str = "com.amine.copyq-rs";
 pub const ACCOUNT: &str = "history-encryption-key";
 
-// Une base ou des images existantes ne prouvent pas que l'installation est vierge.
-// Refuser aussi les erreurs de lecture et les fichiers auxiliaires SQLite : une clé
-// de remplacement rendrait potentiellement les données chiffrées irrécupérables.
-fn ensure_virgin(dir: &Path) -> Result<(), String> {
-    let entries = match std::fs::read_dir(dir) {
-        Ok(entries) => entries,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
-        Err(e) => return Err(format!("vérification des données impossible : {e}")),
+// Seules des données réellement chiffrées (lignes « enc:v1: » de la base ou de son
+// journal, fichiers `.enc` des images) prouvent qu'une clé a existé : en créer une
+// nouvelle les rendrait irrécupérables. Une erreur de lecture est traitée comme telle.
+fn ensure_no_encrypted_data(dir: &Path) -> Result<(), String> {
+    let refused = "clé absente et données chiffrées existantes : création refusée pour protéger les secrets et les images";
+    let unreadable = |e: std::io::Error| format!("vérification des données impossible : {e}");
+    let entries = |dir: &Path| match std::fs::read_dir(dir) {
+        Ok(entries) => entries
+            .map(|e| e.map(|e| e.path()).map_err(unreadable))
+            .collect::<Result<Vec<_>, _>>(),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
+        Err(e) => Err(unreadable(e)),
     };
-    for entry in entries {
-        let entry = entry.map_err(|e| format!("vérification des données impossible : {e}"))?;
-        // Ces deux fichiers sont créés juste avant cette vérification par notre instance.
-        if entry.file_name() != "instance.lock" && entry.file_name() != "instance.sock" {
-            return Err("clé absente et données existantes : création refusée pour protéger l'historique et les images".into());
+    for path in entries(dir)? {
+        let name = path.file_name().unwrap_or_default().to_string_lossy();
+        if name.starts_with("history.db") {
+            let bytes = std::fs::read(&path).map_err(unreadable)?;
+            if bytes
+                .windows(crypto::PREFIX.len())
+                .any(|w| w == crypto::PREFIX.as_bytes())
+            {
+                return Err(refused.into());
+            }
+        }
+    }
+    for path in entries(&dir.join("images"))? {
+        if path.extension().is_some_and(|ext| ext == "enc") {
+            return Err(refused.into());
         }
     }
     Ok(())
@@ -75,7 +89,7 @@ fn resolve_key(
             .map_err(|_| format!("clé du trousseau invalide ({} octets)", bytes.len())),
         Lookup::Unavailable(e) => Err(format!("trousseau inaccessible : {e}")),
         Lookup::Missing => {
-            ensure_virgin(dir)?;
+            ensure_no_encrypted_data(dir)?;
             let key = crypto::generate_key();
             save(&key)?;
             log::info!("nouvelle clé de chiffrement créée dans le trousseau");
@@ -166,31 +180,70 @@ mod tests {
         std::fs::remove_dir_all(dir).unwrap();
     }
 
-    #[test]
-    fn existing_data_prevents_replacement_of_missing_key() {
-        for name in [
-            "history.db",
-            "history.db-wal",
-            "history.json",
-            "images",
-            "settings.json",
-        ] {
-            let dir = temp_dir();
-            if name == "images" {
-                std::fs::create_dir(dir.join(name)).unwrap();
-                std::fs::write(dir.join(name).join("image.png.enc"), b"encrypted").unwrap();
-            } else {
-                std::fs::write(dir.join(name), b"enc:v1:existing").unwrap();
-            }
-            let saved = Cell::new(false);
-            assert!(resolve_key(Lookup::Missing, &dir, |_| {
-                saved.set(true);
-                Ok(())
-            })
-            .is_err());
-            assert!(!saved.get());
-            std::fs::remove_dir_all(dir).unwrap();
+    fn store_history(dir: &Path, items: &[crate::history::Item]) {
+        let key = crypto::generate_key();
+        let (store, _) = crate::storage::Store::open(
+            dir.join("history.db"),
+            None,
+            None,
+            Box::new(move || Ok(key)),
+        )
+        .unwrap();
+        for item in items {
+            store.upsert(item);
         }
+        assert!(store.close(std::time::Duration::from_secs(5)));
+    }
+
+    fn creates_key(dir: &Path) -> bool {
+        let saved = Cell::new(false);
+        let created = resolve_key(Lookup::Missing, dir, |_| {
+            saved.set(true);
+            Ok(())
+        })
+        .is_ok();
+        assert_eq!(created, saved.get());
+        created
+    }
+
+    #[test]
+    fn plaintext_history_and_settings_allow_creation_of_missing_key() {
+        let dir = temp_dir();
+        store_history(
+            &dir,
+            &[
+                crate::history::Item::text("texte ordinaire", 1, false),
+                crate::history::Item::text("autre texte", 2, false),
+            ],
+        );
+        std::fs::write(dir.join("settings.json"), b"{}").unwrap();
+        std::fs::write(dir.join("history.json"), b"[]").unwrap();
+        std::fs::create_dir(dir.join("images")).unwrap();
+        assert!(creates_key(&dir));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn encrypted_secrets_prevent_replacement_of_missing_key() {
+        let dir = temp_dir();
+        store_history(
+            &dir,
+            &[
+                crate::history::Item::text("texte ordinaire", 1, false),
+                crate::history::Item::text("mot-de-passe", 2, true),
+            ],
+        );
+        assert!(!creates_key(&dir));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn encrypted_images_prevent_replacement_of_missing_key() {
+        let dir = temp_dir();
+        std::fs::create_dir(dir.join("images")).unwrap();
+        std::fs::write(dir.join("images").join("abc.png.enc"), b"chiffre").unwrap();
+        assert!(!creates_key(&dir));
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

@@ -14,7 +14,7 @@
   "keys.copy": "copiar",
   "keys.delete": "apagar",
   "keys.close": "fechar",
-  "toast.hotkey_taken": "⌘⇧Z já está em uso — o CopyQ ainda está aberto?",
+  "toast.hotkey_taken": "⌘⇧Z já está em uso — talvez por outro app?",
   "toast.clipboard_unavailable": "Área de transferência indisponível",
   "toast.copy_failed": "Falha ao copiar: {error}",
   "toast.not_trusted": "Copiado. Para colar automaticamente, permita o Veltipa em Ajustes do Sistema → Acessibilidade",

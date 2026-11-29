@@ -14,7 +14,7 @@
   "keys.copy": "拷貝",
   "keys.delete": "刪除",
   "keys.close": "關閉",
-  "toast.hotkey_taken": "⌘⇧Z 已被佔用——CopyQ 是否仍在執行?",
+  "toast.hotkey_taken": "⌘⇧Z 已被佔用——可能被其他應用程式使用?",
   "toast.clipboard_unavailable": "無法存取剪貼簿",
   "toast.copy_failed": "拷貝失敗:{error}",
   "toast.not_trusted": "已拷貝。如需自動貼上,請在「系統設定」→「輔助使用」中允許 Veltipa",

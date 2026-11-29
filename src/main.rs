@@ -1,4 +1,4 @@
-//! Veltipa : gestionnaire d'historique du presse-papiers inspiré de CopyQ.
+//! Veltipa : gestionnaire d'historique du presse-papiers.
 
 #[macro_use]
 mod i18n;
@@ -50,21 +50,14 @@ fn main() -> eframe::Result<()> {
         // Une autre instance tourne : elle vient d'afficher sa fenêtre.
         single_instance::Instance::Secondary => return Ok(()),
     };
-    // Avant toute création ou modification de la base, établir si une nouvelle
-    // clé peut être créée sans mettre en danger des données existantes.
-    #[cfg(target_os = "macos")]
-    let key_ready = keychain::shared_key().map(|_| ());
-    #[cfg(not(target_os = "macos"))]
-    let key_ready: Result<(), String> = Ok(());
-    let history = match key_ready.and_then(|()| {
-        storage::Store::open(
-            storage::default_db_path(),
-            Some(history::legacy_json_path()),
-            Some(media::images_dir()),
-            // La clé est partagée entre la base et les images.
-            Box::new(keychain::shared_key),
-        )
-    }) {
+    let history = match storage::Store::open(
+        storage::default_db_path(),
+        Some(history::legacy_json_path()),
+        Some(media::images_dir()),
+        // La clé n'est demandée au trousseau qu'au premier besoin (mot de passe ou
+        // image à chiffrer), et une seule fois pour la base et les images.
+        Box::new(keychain::shared_key),
+    ) {
         Ok((store, items)) => history::History::with_store(store, items),
         Err(e) => {
             // L'app reste utilisable (historique en mémoire seulement) plutôt que de planter.
