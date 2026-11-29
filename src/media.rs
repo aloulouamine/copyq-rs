@@ -38,6 +38,7 @@ impl Variant {
     /// Nom logique authentifié avec le contenu chiffré (on ne peut pas échanger
     /// deux fichiers, ni une vignette et une image).
     fn aad(self, hash: &str) -> String {
+        // Données associées v1 historiques : nécessaires au déchiffrement des images.
         format!("copyq-rs image v1:{hash}:{}", self.suffix())
     }
 }

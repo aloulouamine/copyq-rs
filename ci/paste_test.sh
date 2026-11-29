@@ -1,8 +1,8 @@
 #!/bin/bash
 # Test du collage automatique : une petite app cible au premier plan, puis
-# `copyq-rs --paste-selftest` qui doit y coller un texte via ⌘V.
+# `veltipa --paste-selftest` qui doit y coller un texte via ⌘V.
 set -u
-BIN="$(pwd)/target/release/copyq-rs"
+BIN="$(pwd)/target/release/veltipa"
 
 # Autorisation Accessibilité (base TCC système ; possible seulement si la CI le permet).
 for client in "$BIN" /bin/bash /usr/bin/python3; do

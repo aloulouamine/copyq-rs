@@ -144,7 +144,7 @@ try:
     copy_concealed(secret)
     time.sleep(1.5)
     check("une copie confidentielle est ignorée", secret not in stored_texts())
-    content_now = open(os.path.expanduser("~/Library/Logs/copyq-rs/copyq-rs.log")).read()
+    content_now = open(os.path.expanduser("~/Library/Logs/veltipa/veltipa.log")).read()
     check("…et détectée comme confidentielle malgré l'écriture en deux temps",
           content_now.count("Copie ignorée (contenu confidentiel)") >= 1)
 
@@ -202,7 +202,7 @@ try:
     time.sleep(1)
     check("la 1re instance tourne toujours", app.poll() is None)
 
-    logfile = os.path.expanduser("~/Library/Logs/copyq-rs/copyq-rs.log")
+    logfile = os.path.expanduser("~/Library/Logs/veltipa/veltipa.log")
     content = open(logfile).read() if os.path.exists(logfile) else ""
     check("le journal fichier est écrit", "démarré" in content and "Copie ignorée" in content)
     check("la 1re instance a reçu la demande d'affichage", "nouveau lancement détecté" in content)

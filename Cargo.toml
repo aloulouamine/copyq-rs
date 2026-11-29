@@ -1,5 +1,5 @@
 [package]
-name = "copyq-rs"
+name = "veltipa"
 version = "0.3.2"
 edition = "2021"
 description = "Gestionnaire d'historique du presse-papiers inspiré de CopyQ"
@@ -63,7 +63,7 @@ strip = true
 
 # Pour produire une application .app : `cargo install cargo-bundle && cargo bundle --release`
 [package.metadata.bundle]
-name = "CopyQ-rs"
-identifier = "com.amine.copyq-rs"
+name = "Veltipa"
+identifier = "com.amine.veltipa"
 category = "public.app-category.utilities"
 short_description = "Historique du presse-papiers"

@@ -1018,7 +1018,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "be95d4a884358a21a199689323c29e9256b4a1b315e22f183d155422041d3a9a"
 
 [[package]]
-name = "copyq-rs"
+name = "veltipa"
 version = "0.3.2"
 dependencies = [
  "aes-gcm 0.11.1",

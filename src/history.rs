@@ -567,6 +567,7 @@ pub fn preview(text: &str, max_chars: usize) -> String {
 
 /// Dossier des données : ~/Library/Application Support/com.amine.copyq-rs sur macOS.
 pub fn data_dir() -> PathBuf {
+    // Conserver ce nom historique pour retrouver les données et le verrou d'instance.
     directories::ProjectDirs::from("com", "amine", "copyq-rs")
         .map(|d| d.data_dir().to_path_buf())
         .unwrap_or_else(|| PathBuf::from("."))

@@ -412,7 +412,7 @@ pub fn write_item(clipboard: &mut arboard::Clipboard, item: &Item) -> Result<(),
     }
 }
 
-/// Auto-test CI : `copyq-rs --media-selftest` (écrit puis relit image et fichiers).
+/// Auto-test CI : `veltipa --media-selftest` (écrit puis relit image et fichiers).
 pub fn media_selftest() -> i32 {
     let mut ok = true;
     let mut cb = match arboard::Clipboard::new() {
@@ -422,7 +422,7 @@ pub fn media_selftest() -> i32 {
             return 1;
         }
     };
-    let dir = std::env::temp_dir().join(format!("copyq-rs-media-selftest-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("veltipa-media-selftest-{}", std::process::id()));
     let px: Vec<u8> = (0..64 * 32)
         .flat_map(|i| [(i % 256) as u8, 80, 160, 255])
         .collect();
@@ -474,7 +474,7 @@ mod tests {
 
     #[test]
     fn encoder_writes_files_then_completes_meta_and_leaves_no_orphans() {
-        let dir = std::env::temp_dir().join(format!("copyq-rs-encoder-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("veltipa-encoder-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let history = Arc::new(Mutex::new(History::default()));
         fn test_cipher() -> Result<Arc<Cipher>, String> {

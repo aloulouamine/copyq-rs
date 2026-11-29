@@ -61,8 +61,8 @@ pub fn install(ctx: &egui::Context, lang: crate::i18n::Lang) {
     ctx.set_style_of(egui::Theme::Dark, style(egui::Visuals::dark(), &DARK));
     ctx.set_style_of(egui::Theme::Light, style(egui::Visuals::light(), &LIGHT));
 
-    // Forcer un thème : COPYQ_THEME=dark ou COPYQ_THEME=light (sinon : celui de macOS).
-    match std::env::var("COPYQ_THEME").as_deref() {
+    // Forcer un thème : VELTIPA_THEME=dark ou VELTIPA_THEME=light (sinon : celui de macOS).
+    match std::env::var("VELTIPA_THEME").as_deref() {
         Ok("dark") => ctx.set_theme(egui::Theme::Dark),
         Ok("light") => ctx.set_theme(egui::Theme::Light),
         _ => {}

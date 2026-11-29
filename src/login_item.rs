@@ -94,7 +94,7 @@ mod imp {
 use imp::{is_bundled, raw_status};
 pub use imp::{set_enabled, status};
 
-/// Auto-test lancé par la CI dans une app empaquetée : `copyq-rs --login-item-selftest`.
+/// Auto-test lancé par la CI dans une app empaquetée : `veltipa --login-item-selftest`.
 pub fn selftest() -> i32 {
     let before = status();
     println!(

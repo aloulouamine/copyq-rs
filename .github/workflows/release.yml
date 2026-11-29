@@ -54,7 +54,7 @@ jobs:
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
-          echo "dmg=CopyQ-rs-$VERSION.dmg" >> "$GITHUB_OUTPUT"
+          echo "dmg=Veltipa-$VERSION.dmg" >> "$GITHUB_OUTPUT"
 
       - name: Rust (deux architectures)
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
@@ -74,10 +74,10 @@ jobs:
         run: |
           cargo build --locked --release --target aarch64-apple-darwin
           cargo build --locked --release --target x86_64-apple-darwin
-          lipo -create -output copyq-rs \
-            target/aarch64-apple-darwin/release/copyq-rs \
-            target/x86_64-apple-darwin/release/copyq-rs
-          lipo -info copyq-rs
+          lipo -create -output veltipa \
+            target/aarch64-apple-darwin/release/veltipa \
+            target/x86_64-apple-darwin/release/veltipa
+          lipo -info veltipa
 
       - name: Certificat Developer ID
         id: cert
@@ -106,8 +106,8 @@ jobs:
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           mkdir -p dist
-          bash ci/make_app.sh copyq-rs dist/CopyQ-rs.app "${{ steps.v.outputs.version }}"
-          bash ci/make_dmg.sh dist/CopyQ-rs.app "dist/${{ steps.v.outputs.dmg }}"
+          bash ci/make_app.sh veltipa dist/Veltipa.app "${{ steps.v.outputs.version }}"
+          bash ci/make_dmg.sh dist/Veltipa.app "dist/${{ steps.v.outputs.dmg }}"
 
       - name: Notarisation
         if: steps.cert.outputs.identity != ''
@@ -126,14 +126,14 @@ jobs:
           DMG="dist/${{ steps.v.outputs.dmg }}"
           MNT=$(mktemp -d)
           hdiutil attach "$DMG" -nobrowse -readonly -mountpoint "$MNT" >/dev/null
-          APP="$MNT/CopyQ-rs.app"
+          APP="$MNT/Veltipa.app"
           test -L "$MNT/Applications"
           codesign --verify --strict --verbose=2 "$APP"
-          ARCHS=$(lipo -archs "$APP/Contents/MacOS/copyq-rs"); echo "Architectures : $ARCHS"
+          ARCHS=$(lipo -archs "$APP/Contents/MacOS/veltipa"); echo "Architectures : $ARCHS"
           [[ "$ARCHS" == *arm64* && "$ARCHS" == *x86_64* ]]
           plutil -extract CFBundleShortVersionString raw -o - "$APP/Contents/Info.plist" \
             | grep -qx "${{ steps.v.outputs.version }}"
-          "$APP/Contents/MacOS/copyq-rs" --media-selftest
+          "$APP/Contents/MacOS/veltipa" --media-selftest
           hdiutil detach "$MNT" >/dev/null
           (cd dist && shasum -a 256 "${{ steps.v.outputs.dmg }}" > "${{ steps.v.outputs.dmg }}.sha256")
           cat "dist/${{ steps.v.outputs.dmg }}.sha256"
@@ -157,21 +157,21 @@ jobs:
             echo "## Installer"
             echo
             echo "1. Téléchargez **$DMG** ci-dessous et ouvrez-le."
-            echo "2. Glissez **CopyQ-rs** dans le dossier **Applications**."
+            echo "2. Glissez **Veltipa** dans le dossier **Applications**."
             echo "3. Lancez l'app, puis appuyez sur **⌘⇧Z** pour ouvrir l'historique."
             echo
             if [ "$SIGNED" != "true" ]; then
               echo "> [!IMPORTANT]"
               echo "> Cette version n'est pas encore notarisée par Apple. Au premier lancement, macOS la bloque :"
               echo "> ouvrez **Réglages Système → Confidentialité et sécurité**, puis cliquez sur **Ouvrir quand même** en bas de la page."
-              echo "> Ou, dans le Terminal : \`xattr -dr com.apple.quarantine /Applications/CopyQ-rs.app\`"
+              echo "> Ou, dans le Terminal : \`xattr -dr com.apple.quarantine /Applications/Veltipa.app\`"
               echo
             fi
-            echo "Pour coller directement dans l'app d'origine, autorisez CopyQ-rs dans **Réglages Système → Confidentialité et sécurité → Accessibilité**."
+            echo "Pour coller directement dans l'app d'origine, autorisez Veltipa dans **Réglages Système → Confidentialité et sécurité → Accessibilité**."
             echo
             echo "Compatible macOS 13 Ventura et plus récent, Mac Apple Silicon et Intel. Empreinte SHA-256 : \`$(cut -d' ' -f1 "dist/$DMG.sha256")\`"
             echo
           } > notes.md
           gh release create "${{ steps.v.outputs.tag }}" "dist/$DMG" "dist/$DMG.sha256" \
-            --target "$GITHUB_SHA" --title "CopyQ-rs ${{ steps.v.outputs.version }}" \
+            --target "$GITHUB_SHA" --title "Veltipa ${{ steps.v.outputs.version }}" \
             --notes-file notes.md --generate-notes

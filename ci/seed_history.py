@@ -5,7 +5,7 @@ now = int(time.time())
 samples = [
     ("https://github.com/emilk/egui", 20),
     ("Réunion d'équipe déplacée à 15h — salle Lumière", 140),
-    ("fn main() {\n    println!(\"Bonjour depuis CopyQ-rs\");\n}\n", 600),
+    ("fn main() {\n    println!(\"Bonjour depuis Veltipa\");\n}\n", 600),
     ("amine@example.com", 1_900),
     ("hunter2-MotDePasse!", 2_500, True),
     ("~/Project/copyq/src/app.rs", 4_000),

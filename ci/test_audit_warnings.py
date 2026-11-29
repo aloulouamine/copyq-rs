@@ -24,7 +24,7 @@ class AuditWarningsTest(unittest.TestCase):
             return result, (output / "audit-macos-warnings.log").read_text()
 
     def test_no_warnings_pass(self):
-        result, blocked = self.run_filter({}, "copyq-rs v0.3.2\n")
+        result, blocked = self.run_filter({}, "veltipa v0.3.2\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(blocked, "")
 
@@ -32,7 +32,7 @@ class AuditWarningsTest(unittest.TestCase):
         result, blocked = self.run_filter({"unsound": [{
             "kind": "unsound", "package": {"name": "glib", "version": "0.18.5"},
             "advisory": {"id": "RUSTSEC-2024-0429"},
-        }]}, "copyq-rs v0.3.2\nrustix v1.1.6\n")
+        }]}, "veltipa v0.3.2\nrustix v1.1.6\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(blocked, "")
 
@@ -40,7 +40,7 @@ class AuditWarningsTest(unittest.TestCase):
         result, blocked = self.run_filter({"unsound": [{
             "kind": "unsound", "package": {"name": "rustix", "version": "1.1.5"},
             "advisory": {"id": "RUSTSEC-2026-0486"},
-        }]}, "copyq-rs v0.3.2\nrustix v1.1.5\n")
+        }]}, "veltipa v0.3.2\nrustix v1.1.5\n")
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(blocked, "rustix v1.1.5 unsound RUSTSEC-2026-0486\n")
         self.assertIn("::error::", result.stdout)
@@ -49,14 +49,14 @@ class AuditWarningsTest(unittest.TestCase):
         result, blocked = self.run_filter({"unsound": [{
             "kind": "unsound", "package": {"name": "rustix", "version": "1.1.5"},
             "advisory": {"id": "RUSTSEC-2026-0486"},
-        }]}, "copyq-rs v0.3.2\nrustix v0.38.44\nrustix v1.1.6\n")
+        }]}, "veltipa v0.3.2\nrustix v0.38.44\nrustix v1.1.6\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(blocked, "")
 
     def test_yanked_macos_package_without_advisory_fails(self):
         result, blocked = self.run_filter({"yanked": [{
             "kind": "yanked", "package": {"name": "tokio", "version": "1.54.0"},
-        }]}, "copyq-rs v0.3.2\ntokio v1.54.0\n")
+        }]}, "veltipa v0.3.2\ntokio v1.54.0\n")
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(blocked, "tokio v1.54.0 yanked -\n")
 

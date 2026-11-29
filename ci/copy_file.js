@@ -2,7 +2,7 @@
 // sous public.file-url, puis le processus reste vivant (le Finder ne quitte pas
 // après une copie). Sur macOS 15, une URL de fichier posée depuis osascript
 // n'est plus visible des autres apps une fois osascript terminé : sans cette
-// attente, copyq-rs ne lit que des types vides.
+// attente, veltipa ne lit que des types vides.
 ObjC.import("AppKit");
 function run(argv) {
     var pb = $.NSPasteboard.generalPasteboard;

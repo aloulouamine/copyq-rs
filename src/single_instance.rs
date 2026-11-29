@@ -72,10 +72,10 @@ pub fn acquire(dir: &Path) -> Instance {
 fn notify_running(socket_path: &Path) {
     match UnixStream::connect(socket_path) {
         Ok(mut stream) => match writeln!(stream, "{SHOW}") {
-            Ok(()) => log::info!("CopyQ-rs est déjà lancé : fenêtre existante affichée"),
-            Err(e) => log::warn!("CopyQ-rs est déjà lancé mais n'a pas reçu la demande : {e}"),
+            Ok(()) => log::info!("Veltipa est déjà lancé : fenêtre existante affichée"),
+            Err(e) => log::warn!("Veltipa est déjà lancé mais n'a pas reçu la demande : {e}"),
         },
-        Err(e) => log::warn!("CopyQ-rs est déjà lancé mais injoignable : {e}"),
+        Err(e) => log::warn!("Veltipa est déjà lancé mais injoignable : {e}"),
     }
 }
 
@@ -111,7 +111,7 @@ mod tests {
 
     #[test]
     fn second_acquire_is_secondary() {
-        let dir = std::env::temp_dir().join(format!("copyq-rs-instance-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("veltipa-instance-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let first = acquire(&dir);
         assert!(matches!(first, Instance::Primary(_)));

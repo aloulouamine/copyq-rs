@@ -1,6 +1,6 @@
 //! Journal de l'application et filet de sécurité contre les plantages.
 //!
-//! - Les messages vont dans `~/Library/Logs/copyq-rs/copyq-rs.log` (et dans le
+//! - Les messages vont dans `~/Library/Logs/veltipa/veltipa.log` (et dans le
 //!   terminal), le fichier est remis à zéro s'il dépasse 1 Mo.
 //! - Un panic dans n'importe quel thread est consigné avec sa position.
 //! - `LockExt::lock_safe` récupère un verrou « empoisonné » au lieu de planter
@@ -58,8 +58,8 @@ impl log::Log for Logger {
 
 pub fn log_path() -> PathBuf {
     directories::BaseDirs::new()
-        .map(|d| d.home_dir().join("Library/Logs/copyq-rs/copyq-rs.log"))
-        .unwrap_or_else(|| PathBuf::from("copyq-rs.log"))
+        .map(|d| d.home_dir().join("Library/Logs/veltipa/veltipa.log"))
+        .unwrap_or_else(|| PathBuf::from("veltipa.log"))
 }
 
 /// Installe le journal et le gestionnaire de panic. À appeler en tout premier.
@@ -96,7 +96,7 @@ pub fn init() {
         default_hook(info);
     }));
 
-    log::info!("CopyQ-rs {} démarré", env!("CARGO_PKG_VERSION"));
+    log::info!("Veltipa {} démarré", env!("CARGO_PKG_VERSION"));
 }
 
 #[cfg(test)]
